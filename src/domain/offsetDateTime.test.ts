@@ -3,8 +3,15 @@ import { z } from "zod";
 
 import { offsetDateTimeSchema } from "./offsetDateTime.js";
 
-/** The validator this schema replaces; it remains the oracle for the accepted set. */
-const replaced = z.string().datetime({ offset: true });
+/**
+ * The validator this schema replaces; it remains the oracle for the accepted set.
+ * Zod 4.6 began requiring seconds in offset timestamps, so the union with minute
+ * precision reproduces the replaced validator, which left seconds optional.
+ */
+const replaced = z.union([
+  z.string().datetime({ offset: true }),
+  z.string().datetime({ offset: true, precision: -1 }),
+]);
 
 const ACCEPTED: readonly (readonly [string, string])[] = [
   ["a UTC timestamp", "2026-10-09T04:00:00Z"],
